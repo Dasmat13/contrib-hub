@@ -96,6 +96,8 @@ function saveBookmarks() {
   localStorage.setItem('contribhub_bookmarks', JSON.stringify(bookmarks));
 }
 
+let searchDebounceTimer = null;
+
 function bindEvents() {
   el.token.value = githubToken;
   el.token.addEventListener('change', (e) => {
@@ -108,7 +110,8 @@ function bindEvents() {
   el.search.addEventListener('input', (e) => {
     filters.query = e.target.value.toLowerCase();
     saveFilters();
-    renderIssues();
+    clearTimeout(searchDebounceTimer);
+    searchDebounceTimer = setTimeout(renderIssues, 300);
   });
 
   el.sort.addEventListener('change', renderIssues);
