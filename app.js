@@ -35,7 +35,32 @@ const defaultFilters = {
   project: 'all',
   query: ''
 };
-let filters = { ...defaultFilters, ...JSON.parse(localStorage.getItem('contribhub_filters') || '{}') };
+function loadFilters() {
+  const params = new URLSearchParams(window.location.search);
+  const keys = Object.keys(defaultFilters);
+  // A shared view must not inherit unrelated filters from the recipient.
+  if (!keys.some(key => params.has(key))) {
+    return { ...defaultFilters, ...JSON.parse(localStorage.getItem('contribhub_filters') || '{}') };
+  }
+
+  const view = { ...defaultFilters };
+  for (const key of keys) {
+    const value = params.get(key);
+    if (!value) continue;
+    if (key === 'query') {
+      view.query = value.toLowerCase();
+    } else if (key === 'project') {
+      // Project options are populated only after the issue requests finish.
+      if (/^[a-zA-Z0-9_.-]+$/.test(value)) view.project = value;
+    } else {
+      const options = document.querySelectorAll(`[data-filter="${key}"]`);
+      if (Array.from(options).some(item => item.dataset.value === value)) view[key] = value;
+    }
+  }
+  return view;
+}
+
+const filters = loadFilters();
 
 // DOM
 const el = {
@@ -91,6 +116,12 @@ function restoreFilterUI() {
 
 function saveFilters() {
   localStorage.setItem('contribhub_filters', JSON.stringify(filters));
+  const url = new URL(window.location.href);
+  for (const [key, initial] of Object.entries(defaultFilters)) {
+    if (filters[key] === initial) url.searchParams.delete(key);
+    else url.searchParams.set(key, filters[key]);
+  }
+  history.replaceState(history.state, '', url);
 }
 function saveBookmarks() {
   localStorage.setItem('contribhub_bookmarks', JSON.stringify(bookmarks));
