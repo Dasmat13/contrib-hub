@@ -66,8 +66,9 @@ npx serve .
 1. Open the app in your browser.
 2. (Optional) Enter a GitHub Personal Access Token in settings to increase rate limits.
 3. Use the filter bar to narrow issues by foundation, language, status, or project.
-4. Bookmark interesting issues for later.
-5. Click an issue card to open it on GitHub and start contributing.
+4. Copy the address after filtering to share a view, for example `?lang=go&status=available`. Search text is included in the URL. A shared view overrides saved filters, and a URL without filters restores your last local choices. Bookmarks stay local.
+5. Bookmark interesting issues for later.
+6. Click an issue card to open it on GitHub and start contributing.
 
 ## Roadmap
 
